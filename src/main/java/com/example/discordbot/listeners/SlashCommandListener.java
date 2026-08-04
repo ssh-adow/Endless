@@ -133,13 +133,14 @@ public class SlashCommandListener extends ListenerAdapter {
                 }
 
                 event.reply("Adding role " + role.getName() + " to all members... This may take a while.").setEphemeral(true).queue();
-
-                event.getGuild().getMembers().forEach(member -> {
-                    event.getGuild().addRoleToMember(event.getMember(), role).queue(
-                    success -> {},
-                    error -> {} // Silently fail for members the bot can't manage
+                var members = event.getGuild().getMembers();
+                for (var member: members) {
+                    System.out.println(member);
+                    event.getGuild().addRoleToMember(member, role).queue(
+                    success -> {System.out.println("Successfully Adding user role: " + role + " to: " + member);},
+                    error -> {System.out.println("Failed adding user role: " + role + " to: " + member);}
                     );
-                });
+                };
             }
         }
     }
