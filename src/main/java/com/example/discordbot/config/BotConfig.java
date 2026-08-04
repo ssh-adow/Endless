@@ -45,7 +45,7 @@ public class BotConfig {
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
         scheduler.scheduleAtFixedRate(() -> {
             timerCount++;
-            jda.getPresence().setActivity(Activity.watching("Watching over the server for " + timerCount + " minutes"));
+            jda.getPresence().setActivity(Activity.watching("Watching over the server for " + timerCount + " minutes, thats " + timerCount/60 + "hours or " + (timerCount/60)/24 + "days"));
         }, 1, 1, TimeUnit.MINUTES);
 
         return jda;

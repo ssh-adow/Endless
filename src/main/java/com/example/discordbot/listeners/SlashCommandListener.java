@@ -25,6 +25,9 @@ public class SlashCommandListener extends ListenerAdapter {
     @Value("${BOT_CHANNEL_ID:}")
     private String botChannelId;
 
+    @Value("${ADMIN_ROLE:}")
+    private String adminRoleId;
+
     private final EmbedFactory embedFactory;
     private final GreetingTasks greetingTasks;
 
@@ -42,6 +45,9 @@ public class SlashCommandListener extends ListenerAdapter {
                         .addOption(OptionType.STRING, "content", "What the bot should say", true),
                 Commands.slash("destruct", "Sends a message that deletes itself in 5 seconds"),
                 Commands.slash("testgreeting", "Trigger the morning and night greeting task for testing")
+                        .setDefaultPermissions(DefaultMemberPermissions.enabledFor(Permission.ADMINISTRATOR)),
+                Commands.slash("addalluserrole", "Give a role to all members of the server")
+                        .addOption(OptionType.STRING, "roleid", "The ID of the role to give", true)
                         .setDefaultPermissions(DefaultMemberPermissions.enabledFor(Permission.ADMINISTRATOR))).queue();
 
         if (botChannelId != null && !botChannelId.isEmpty()) {
@@ -105,6 +111,35 @@ public class SlashCommandListener extends ListenerAdapter {
                         .delay(5, TimeUnit.SECONDS)
                         .flatMap(InteractionHook::deleteOriginal)
                         .queue();
+            }
+            case "addalluserrole" -> {
+                if (event.getMember() == null || (adminRoleId != null && !adminRoleId.isEmpty() && !event.getMember().getRoles().stream().anyMatch(role -> role.getId().equals(adminRoleId)))) {
+                    event.reply("You do not have the required Admin Role to use this command.").setEphemeral(true).queue();
+                    return;
+                }
+
+                OptionMapping roleIdOption = event.getOption("roleid");
+                if (roleIdOption == null) {
+                    event.reply("Please provide a role ID.").setEphemeral(true).queue();
+                    return;
+                }
+
+                String roleId = roleIdOption.getAsString();
+                net.dv8tion.jda.api.entities.Role role = event.getGuild().getRoleById(roleId);
+
+                if (role == null) {
+                    event.reply("Role not found. Please check the ID.").setEphemeral(true).queue();
+                    return;
+                }
+
+                event.reply("Adding role " + role.getName() + " to all members... This may take a while.").setEphemeral(true).queue();
+
+                event.getGuild().getMembers().forEach(member -> {
+                    event.getGuild().addRoleToMember(event.getMember(), role).queue(
+                    success -> {},
+                    error -> {} // Silently fail for members the bot can't manage
+                    );
+                });
             }
         }
     }
