@@ -141,6 +141,7 @@ public class SlashCommandListener extends ListenerAdapter {
                     error -> {System.out.println("Failed adding user role: " + role + " to: " + member);}
                     );
                 };
+                event.reply("Done").setEphemeral(true).queue();
             }
         }
     }
